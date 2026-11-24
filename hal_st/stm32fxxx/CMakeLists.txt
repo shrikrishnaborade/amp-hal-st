@@ -21,6 +21,8 @@ target_sources(hal_st.stm32fxxx PRIVATE
     AnalogToDigitalPinStm.hpp
     AdcTimerTriggeredBase.cpp
     AdcTimerTriggeredBase.hpp
+    $<$<STREQUAL:${TARGET_MCU_FAMILY},stm32wbaxx>:AesStmDma.cpp>
+    $<$<STREQUAL:${TARGET_MCU_FAMILY},stm32wbaxx>:AesStmDma.hpp>
     BackupRamStm.cpp
     BackupRamStm.hpp
     CanStm.cpp
@@ -76,6 +78,8 @@ target_sources(hal_st.stm32fxxx PRIVATE
     $<$<NOT:$<STREQUAL:${TARGET_MCU_FAMILY},stm32g0xx>>:I2cStm.hpp>
     $<$<STREQUAL:${TARGET_MCU_FAMILY},stm32wbaxx>:PowerModeStm.cpp>
     $<$<STREQUAL:${TARGET_MCU_FAMILY},stm32wbaxx>:PowerModeStm.hpp>
+    $<$<STREQUAL:${TARGET_MCU_FAMILY},stm32wbaxx>:PkaStm.cpp>
+    $<$<STREQUAL:${TARGET_MCU_FAMILY},stm32wbaxx>:PkaStm.hpp>
     QuadSpiStm.cpp
     QuadSpiStm.hpp
     $<$<NOT:$<STREQUAL:${TARGET_MCU_FAMILY},stm32g0xx>>:QuadSpiStmDma.cpp>
