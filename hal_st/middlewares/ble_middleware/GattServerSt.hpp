@@ -35,6 +35,7 @@ namespace hal
 
     private:
         infra::IntrusiveForwardList<services::GattServerService> services;
+        bool updateAvailableScheduled = false;
     };
 
     class GattConfirmIndication

@@ -1,4 +1,5 @@
 #include "hal_st/middlewares/ble_middleware/GattServerSt.hpp"
+#include "infra/event/EventDispatcher.hpp"
 #include "infra/util/ReallyAssert.hpp"
 #include <variant>
 
@@ -104,14 +105,23 @@ namespace hal
         if (result == BLE_STATUS_SUCCESS)
             return UpdateStatus::success;
         else if (result == BLE_STATUS_INSUFFICIENT_RESOURCES)
-            return UpdateStatus::retry;
+            return UpdateStatus::pending;
         else
             return UpdateStatus::error;
     }
 
     void GattServerSt::HciEvent(hci_event_pckt& event)
     {
-        if (event.evt == HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE)
+        if (event.evt == HCI_DISCONNECTION_COMPLETE_EVT_CODE)
+        {
+            const auto& disconnectEvent = *reinterpret_cast<const hci_disconnection_complete_event_rp0*>(event.data);
+            if (disconnectEvent.Status == BLE_STATUS_SUCCESS)
+                services::GattServerCharacteristicOperations::NotifyObservers([](auto& observer)
+                    {
+                        observer.UpdateCancelled();
+                    });
+        }
+        else if (event.evt == HCI_VENDOR_SPECIFIC_DEBUG_EVT_CODE)
         {
             assert(event.data != nullptr);
 
@@ -122,6 +132,22 @@ namespace hal
 
                 auto& attributeModifiedEvent = *reinterpret_cast<aci_gatt_attribute_modified_event_rp0*>(coreEvent.data);
                 HandleGattAttributeModified(attributeModifiedEvent);
+            }
+            else if (coreEvent.ecode == ACI_GATT_TX_POOL_AVAILABLE_VSEVT_CODE)
+            {
+                const auto& poolAvailableEvent = *reinterpret_cast<const aci_gatt_tx_pool_available_event_rp0*>(coreEvent.data);
+                if (poolAvailableEvent.Available_Buffers != 0 && !updateAvailableScheduled)
+                {
+                    updateAvailableScheduled = true;
+                    infra::EventDispatcher::Instance().Schedule([this]()
+                        {
+                            updateAvailableScheduled = false;
+                            services::GattServerCharacteristicOperations::NotifyObservers([](auto& observer)
+                                {
+                                    observer.UpdateAvailable();
+                                });
+                        });
+                }
             }
         }
     }

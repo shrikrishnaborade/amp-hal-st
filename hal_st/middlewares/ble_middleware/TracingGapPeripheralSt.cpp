@@ -84,6 +84,17 @@ namespace hal
     void TracingGapPeripheralSt::HandleHciLePhyUpdateCompleteEvent(const hci_le_phy_update_complete_event_rp0& event)
     {
         tracer.Trace() << "GapPeripheralSt::HandleHciLePhyUpdateCompleteEvent " << event.Status;
+        if (event.Status == BLE_STATUS_SUCCESS)
+        {
+            tracer.Trace() << "\tHandle : " << event.Connection_Handle;
+            tracer.Trace() << "\tTX PHY : " << event.TX_PHY;
+            tracer.Trace() << "\tRX PHY : " << event.RX_PHY;
+            tracer.Trace() << (event.TX_PHY == HCI_TX_PHY_LE_2M && event.RX_PHY == HCI_RX_PHY_LE_2M
+                                   ? "\tLE 2M active in both directions"
+                                   : "\tLE 2M not active in both directions");
+        }
+        else
+            tracer.Trace() << "\tPHY update failed; negotiated PHY not confirmed";
         GapPeripheralSt::HandleHciLePhyUpdateCompleteEvent(event);
     }
 

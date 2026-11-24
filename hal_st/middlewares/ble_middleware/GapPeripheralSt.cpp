@@ -190,11 +190,27 @@ namespace hal
         UpdateState(services::GapState::standby);
     }
 
+    void GapPeripheralSt::HandleHciLeConnectionCompleteEvent(const hci_le_connection_complete_event_rp0& event)
+    {
+        GapSt::HandleHciLeConnectionCompleteEvent(event);
+        HandleConnectionComplete(event.Status);
+    }
+
     void GapPeripheralSt::HandleHciLeEnhancedConnectionCompleteEvent(const hci_le_enhanced_connection_complete_event_rp0& event)
     {
         GapSt::HandleHciLeEnhancedConnectionCompleteEvent(event);
+        HandleConnectionComplete(event.Status);
+    }
 
-        UpdateState(services::GapState::connected);
+    void GapPeripheralSt::HandleConnectionComplete(uint8_t status)
+    {
+        if (status == BLE_STATUS_SUCCESS)
+        {
+            auto phyStatus = hci_le_set_phy(connectionContext.connectionHandle, allPhys, speed2Mbps, speed2Mbps, 0);
+            really_assert(phyStatus == BLE_STATUS_SUCCESS);
+
+            UpdateState(services::GapState::connected);
+        }
     }
 
     void GapPeripheralSt::Initialize(const Configuration& configuration)

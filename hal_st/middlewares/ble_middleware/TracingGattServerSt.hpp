@@ -17,6 +17,7 @@ namespace hal
 
         // Implementation of services::GattServerCharacteristicOperations
         UpdateStatus Update(const services::GattServerCharacteristicOperationsObserver& characteristic, infra::ConstByteRange data) override;
+        void HciEvent(hci_event_pckt& event) override;
 
     protected:
         void AddCharacteristic(services::GattServerCharacteristic& characteristic) override;

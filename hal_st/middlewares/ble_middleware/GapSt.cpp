@@ -81,9 +81,14 @@ namespace hal
         aci_hal_set_tx_power_level(1, txPowerLevel);
         aci_gatt_init();
 
+        constexpr uint32_t legacyGattEvents = 0x0003fbff;
+        constexpr uint32_t txPoolAvailableEvent = 0x00040000;
+        auto gattEventMaskStatus = aci_gatt_set_event_mask(legacyGattEvents | txPoolAvailableEvent);
+        really_assert(gattEventMaskStatus == BLE_STATUS_SUCCESS);
+
         aci_hal_write_config_data(CONFIG_DATA_PUBADDR_OFFSET, CONFIG_DATA_PUBADDR_LEN, publicAddress.data());
 
-        const std::array<uint8_t, 8> events = { { 0x9F, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } };
+        const std::array<uint8_t, 8> events = { { 0x9F, 0x0B, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 } };
         hci_le_set_event_mask(events.data());
 
         SVCCTL_Init();
